@@ -518,7 +518,7 @@ enterRoom(W.root,'ford');
 $('#banner').style.opacity=0;
 let last=performance.now();
 (function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop);})(last);
-window.HOLT={travel,room:()=>room&&room.node.path,player:P,world:W,open:openFor,nearest};
+window.HOLT={travel,room:()=>room&&room.node.path,player:P,world:W,open:openFor,nearest,objs:()=>room.objs.map(o=>({id:o.id,kind:o.kind,x:o.x,y:o.y,ix:o.ix,iy:o.iy,door:o.door||null}))};
 })();
 </script>
 </body>

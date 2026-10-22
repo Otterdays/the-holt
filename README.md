@@ -1,5 +1,7 @@
 # The Holt
 
+![Clo the map-otter running through the demo project, entering folders, looking at a file and searching](assets/the-holt.gif)
+
 A `map-project` skill for Claude Code that can turn a codebase into an explorable game. A small otter named Clo swims through your project: folders are lodges you walk into, files are stones you can look at, and a search ("sniff") finds things by idea.
 
 When the skill runs it asks you to choose:
