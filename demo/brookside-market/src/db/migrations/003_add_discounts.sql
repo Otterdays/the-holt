@@ -1,0 +1,1 @@
+-- Adds discount_code column to orders.

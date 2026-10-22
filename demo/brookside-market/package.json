@@ -1,0 +1,9 @@
+{
+  "name": "brookside-market",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed": "node scripts/seed.js",
+    "test": "jest"
+  }
+}

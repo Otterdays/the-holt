@@ -1,0 +1,3 @@
+/* Global styles and colour variables. */
+:root { --clay: #c96a45; --paper: #f4f0e6; }
+body { background: var(--paper); }

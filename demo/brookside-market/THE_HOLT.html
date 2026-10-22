@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Holt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a1d16;--paper:#f4f0e6;--clay:#c96a45;--clayL:#e59a74;--clayD:#8f432b;--teal:#2e8b8b;--tealD:#1f6470;--spark:#f2c14e;--cream:#f3dfc1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#17211d;overflow:hidden;color:var(--paper);font:15px/1.5 ui-monospace,Consolas,Menlo,monospace}
+h1,h2,h3,.kick{font-family:'Pixelify Sans',ui-monospace,Consolas,monospace}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.box{background:rgba(42,29,22,.94);border:3px solid var(--paper);box-shadow:0 0 0 3px var(--ink),0 8px 0 3px rgba(0,0,0,.3);border-radius:6px}
+code{font:.86em ui-monospace,Consolas,Menlo,monospace;background:rgba(244,240,230,.12);padding:1px 5px;border-radius:3px;color:var(--cream)}
+kbd{font:12px ui-monospace,Consolas,monospace;background:var(--paper);color:var(--ink);padding:1px 6px;border-radius:3px;box-shadow:0 2px 0 var(--clayD)}
+a{color:var(--spark);cursor:pointer;text-decoration:underline dotted}
+#trail{position:fixed;left:14px;top:12px;display:flex;gap:7px;flex-wrap:wrap;padding:5px 12px;font-size:15px;max-width:calc(100vw - 28px)}
+#trail b{color:var(--spark);font-weight:600}
+#trail .sep{opacity:.5}
+#keys{position:fixed;left:14px;bottom:12px;padding:6px 12px;font-size:13px;display:flex;gap:14px;flex-wrap:wrap;color:var(--cream)}
+#prompt{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);padding:6px 16px;font-size:16px;white-space:nowrap;pointer-events:none}
+#banner{position:fixed;top:13%;left:50%;transform:translateX(-50%);text-align:center;padding:12px 28px;max-width:min(660px,90vw);transition:opacity .7s;pointer-events:none;opacity:0}
+#banner .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--clayL)}
+#banner h1{margin:2px 0 4px;font-size:30px;font-weight:600}
+#banner p{margin:0;color:var(--cream)}
+#notes{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(800px,95vw);max-height:64vh;overflow:auto;padding:14px 18px;display:grid;grid-template-columns:84px 1fr;gap:16px}
+#notes .portrait{width:80px;height:64px;image-rendering:pixelated;background:var(--tealD);border:3px solid var(--paper);border-radius:6px}
+#notes .kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--clayL)}
+#notes h2{margin:0;font-size:26px;font-weight:600}
+#notes .voice{font-style:italic;color:var(--clayL);margin:6px 0 0}
+#notes h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--spark);margin:14px 0 4px;font-weight:600}
+#notes p{margin:0}
+#notes .foot{margin-top:14px;font-size:13px;color:var(--cream);opacity:.8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--tealD);border:2px solid var(--teal);padding:0 8px;border-radius:4px;font:13px ui-monospace,Consolas,monospace}
+.chip.scent{background:var(--clayD);border-color:var(--clay);font-family:inherit}
+.links{margin:0;padding-left:18px}
+.snag{background:rgba(242,193,78,.14);border-left:4px solid var(--spark);padding:4px 10px;margin-top:6px}
+.go{display:inline-block;margin-top:12px;padding:3px 14px;background:var(--clayD);color:var(--paper);border:2px solid var(--clayL);border-radius:4px;box-shadow:0 3px 0 var(--ink);text-decoration:none}
+#sniff{position:fixed;left:50%;top:9%;transform:translateX(-50%);width:min(680px,94vw);padding:14px}
+#sniff input{width:100%;font:20px 'Pixelify Sans',ui-monospace,monospace;padding:8px 12px;background:var(--ink);color:var(--paper);border:3px solid var(--clay);border-radius:5px;outline:none}
+#sniff ul{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto}
+#sniff li{display:grid;grid-template-columns:70px 1fr;gap:4px 10px;padding:5px 8px;border-radius:4px;cursor:pointer}
+#sniff li.sel,#sniff li:hover{background:rgba(201,106,69,.35)}
+#sniff .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;text-align:center;border-radius:3px;padding:2px 0;align-self:start;margin-top:3px}
+.t-den{background:var(--clayL);color:var(--ink)}.t-rune{background:var(--tealD)}.t-recipe{background:var(--spark);color:var(--ink)}.t-quick{background:#8fb064;color:var(--ink)}
+#sniff small{color:var(--cream);opacity:.75;margin-left:8px;font:12px ui-monospace,Consolas,monospace}
+#sniff em{display:block;font-style:normal;color:var(--cream);opacity:.85;font-size:14px}
+#sniff .hint{margin-top:8px;font-size:12px;color:var(--cream);opacity:.7}
+#intro{position:fixed;inset:0;display:grid;place-items:center;background:rgba(23,33,29,.82)}
+#intro .box{padding:26px 34px;max-width:min(560px,92vw);text-align:center}
+#intro h1{margin:6px 0 0;font-size:46px;font-weight:600;letter-spacing:.04em;color:var(--clayL)}
+#intro .sub{color:var(--cream);margin:2px 0 14px}
+#intro .ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;margin:16px auto;width:max-content;max-width:100%;font-size:15px}
+@media(max-width:480px){#intro .ctl{grid-template-columns:1fr;gap:2px 0;font-size:14px}#intro .ctl span:nth-child(odd){margin-top:8px}}
+#intro .go{font-size:18px;padding:5px 22px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="trail" class="box"></div>
+<div id="banner" class="box"></div>
+<div id="prompt" class="box" hidden></div>
+<div id="keys" class="box"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> swim</span><span><kbd>Shift</kbd> run</span><span><kbd>E</kbd> look</span><span><kbd>/</kbd> sniff</span><span><kbd>Esc</kbd> close</span></div>
+<div id="notes" class="box" hidden></div>
+<div id="sniff" class="box" hidden>
+  <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Sniff for something… try: discount, login, add a page">
+  <ul id="results"></ul>
+  <div class="hint"><kbd>↑</kbd><kbd>↓</kbd> pick · <kbd>Enter</kbd> swim there · <kbd>Esc</kbd> close</div>
+</div>
+<div id="intro">
+  <div class="box">
+    <canvas id="introClo" width="160" height="128" style="image-rendering:pixelated"></canvas>
+    <h1>The Holt</h1>
+    <div class="sub">a walkable map of <b id="introName"></b></div>
+    <p>Clo the map-otter has swum through every folder of this project. Paddle after Clo's trail and you will know where things live.</p>
+    <div class="ctl"><span><kbd>WASD</kbd> / arrows</span><span>swim and walk</span><span><kbd>Shift</kbd></span><span>hold to run (and paddle faster)</span><span><kbd>E</kbd></span><span>look at what is in front of you</span><span><kbd>/</kbd></span><span>sniff for a file, idea or recipe</span><span>Lodge doors</span><span>folders: walk in to dive</span><span>The ford</span><span>the south edge leads back up</span></div>
+    <a class="go" id="start">Dive in <kbd>Enter</kbd></a>
+  </div>
+</div>
+<script id="world-data" type="application/json">{"project": {"name": "Brookside Market", "what": "Brookside Market is a small online shop. Customers browse products, fill a cart and check out with Stripe. The server is Node.js with Express and Postgres, and the front end is React.", "run": ["npm install", "npm run seed", "npm start", "npm test"], "mapped": "2026-10-21", "commit": "no git", "by": "Claude Sonnet 5.5"}, "root": {"type": "folder", "name": "Brookside Market", "path": "", "purpose": "Brookside Market is a small online shop. Customers browse products, fill a cart and check out with Stripe. The server is Node.js with Express and Postgres, and the front end is React.", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": true, "children": [{"type": "folder", "name": "docs", "path": "docs", "purpose": "API reference and deployment notes.", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": true, "children": [{"type": "file", "name": "API.md", "path": "docs/API.md", "kind": "doc", "lang": "", "what": "Endpoint reference with example requests.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "DEPLOY.md", "path": "docs/DEPLOY.md", "kind": "doc", "lang": "", "what": "How the app is built and deployed with Docker.", "symbols": [], "flags": [], "mapped": true}]}, {"type": "folder", "name": "public", "path": "public", "purpose": "Static files served as-is: HTML shell and product photos.", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": true, "children": [{"type": "folder", "name": "img", "path": "public/img", "purpose": "Not described in the map.", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": false, "children": [{"type": "file", "name": "12 assets", "path": "public/img/(assets)", "kind": "asset", "lang": "", "what": "About 12 art, audio or model files. The map lists them as one group, not one by one.", "symbols": [], "flags": [], "mapped": true}]}, {"type": "file", "name": "index.html", "path": "public/index.html", "kind": "entry", "lang": "HTML", "what": "HTML shell that loads the React bundle.", "symbols": [], "flags": [], "mapped": true}]}, {"type": "folder", "name": "scripts", "path": "scripts", "purpose": "One-off operations: seed data and database backup.", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": true, "children": [{"type": "file", "name": "backup.sh", "path": "scripts/backup.sh", "kind": "source", "lang": "Shell", "what": "Dumps the database to a dated file.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "seed.js", "path": "scripts/seed.js", "kind": "source", "lang": "JavaScript", "what": "Fills the database with demo products and a test user.", "symbols": ["seed()"], "flags": [], "mapped": true}]}, {"type": "folder", "name": "src", "path": "src", "purpose": "All application code.", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": true, "children": [{"type": "folder", "name": "api", "path": "src/api", "purpose": "HTTP route handlers. One file per resource, and index.js mounts them all.", "keywords": ["routes", "endpoints", "REST", "handlers", "express", "request", "response", "url", "api"], "uses": [{"label": "../services/", "path": "src/services"}, {"label": "../db/models/", "path": "src/db/models"}, {"label": "../lib/validate.js", "path": "src/lib/validate.js"}, {"label": "../lib/errors.js", "path": "src/lib/errors.js"}], "usedBy": [{"label": "../server.js", "path": "src/server.js"}], "channels": ["HTTP routes under /api (browser to server) and /webhooks (Stripe to server)"], "mapped": true, "children": [{"type": "file", "name": "auth.js", "path": "src/api/auth.js", "kind": "source", "lang": "JavaScript", "what": "Login and logout, session cookie handling.", "symbols": ["login()", "logout()"], "flags": [], "mapped": true}, {"type": "file", "name": "cart.js", "path": "src/api/cart.js", "kind": "source", "lang": "JavaScript", "what": "Cart endpoints: add and remove items.", "symbols": ["addToCart()", "removeFromCart()"], "flags": [], "mapped": true}, {"type": "file", "name": "index.js", "path": "src/api/index.js", "kind": "entry", "lang": "JavaScript", "what": "Mounts every route file under /api and the Stripe webhook route.", "symbols": ["mountRoutes()"], "flags": [], "mapped": true}, {"type": "file", "name": "orders.js", "path": "src/api/orders.js", "kind": "source", "lang": "JavaScript", "what": "Checkout endpoints: create an order and fetch it back.", "symbols": ["createOrder()", "getOrder()"], "flags": [], "mapped": true}, {"type": "file", "name": "products.js", "path": "src/api/products.js", "kind": "source", "lang": "JavaScript", "what": "Product catalogue endpoints: list and fetch one.", "symbols": ["listProducts()", "getProduct()"], "flags": [], "mapped": true}, {"type": "file", "name": "users.js", "path": "src/api/users.js", "kind": "source", "lang": "JavaScript", "what": "Account endpoints: register and fetch the signed-in profile.", "symbols": ["registerUser()", "getProfile()"], "flags": [], "mapped": true}, {"type": "file", "name": "webhooks.js", "path": "src/api/webhooks.js", "kind": "source", "lang": "JavaScript", "what": "Receives Stripe payment events and marks orders paid or failed.", "symbols": ["handleStripeWebhook()"], "flags": [], "mapped": true}]}, {"type": "folder", "name": "db", "path": "src/db", "purpose": "Database access: connection pool, table definitions, migrations and per-table query models.", "keywords": ["database", "sql", "postgres", "tables", "schema", "migration", "model", "query", "rows"], "uses": [{"label": "../config.js", "path": "src/config.js"}], "usedBy": [{"label": "../services/", "path": "src/services"}, {"label": "../api/", "path": "src/api"}, {"label": "../../scripts/seed.js", "path": "scripts/seed.js"}], "channels": [], "mapped": true, "children": [{"type": "folder", "name": "migrations", "path": "src/db/migrations", "purpose": "numbered SQL changes, applied in order", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": false, "children": [{"type": "file", "name": "001_init.sql", "path": "src/db/migrations/001_init.sql", "kind": "source", "lang": "SQL", "what": "Creates users and products.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "002_add_orders.sql", "path": "src/db/migrations/002_add_orders.sql", "kind": "source", "lang": "SQL", "what": "Adds orders and cart_items.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "003_add_discounts.sql", "path": "src/db/migrations/003_add_discounts.sql", "kind": "source", "lang": "SQL", "what": "Adds discount_code column to orders.", "symbols": [], "flags": [], "mapped": true}]}, {"type": "folder", "name": "models", "path": "src/db/models", "purpose": "one file per table, plain query functions", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": false, "children": [{"type": "file", "name": "cart.js", "path": "src/db/models/cart.js", "kind": "source", "lang": "JavaScript", "what": "Query functions for cart items.", "symbols": ["getCart()"], "flags": [], "mapped": true}, {"type": "file", "name": "order.js", "path": "src/db/models/order.js", "kind": "source", "lang": "JavaScript", "what": "Query functions for the orders table.", "symbols": ["insertOrder()"], "flags": [], "mapped": true}, {"type": "file", "name": "product.js", "path": "src/db/models/product.js", "kind": "source", "lang": "JavaScript", "what": "Query functions for the products table.", "symbols": ["findProduct()"], "flags": [], "mapped": true}, {"type": "file", "name": "user.js", "path": "src/db/models/user.js", "kind": "source", "lang": "JavaScript", "what": "Query functions for the users table.", "symbols": ["findUser()"], "flags": [], "mapped": true}]}, {"type": "file", "name": "connection.js", "path": "src/db/connection.js", "kind": "source", "lang": "JavaScript", "what": "Opens the Postgres connection pool from DATABASE_URL.", "symbols": ["connect()"], "flags": [], "mapped": true}, {"type": "file", "name": "schema.sql", "path": "src/db/schema.sql", "kind": "source", "lang": "SQL", "what": "Current full table definitions: users, products, orders, cart_items.", "symbols": [], "flags": [], "mapped": true}]}, {"type": "folder", "name": "lib", "path": "src/lib", "purpose": "Small shared helpers with no business logic.", "keywords": ["utils", "helpers", "logging", "money", "cents", "currency", "validation", "errors", "cache"], "uses": [{"label": "nothing outside this folder", "path": null}], "usedBy": [{"label": "../api/", "path": "src/api"}, {"label": "../services/", "path": "src/services"}], "channels": [], "mapped": true, "children": [{"type": "file", "name": "cache.js", "path": "src/lib/cache.js", "kind": "source", "lang": "JavaScript", "what": "In-memory cache with expiry.", "symbols": ["getCached()"], "flags": ["`src/lib/cache.js` is not imported anywhere, so it looks like dead code."], "mapped": true}, {"type": "file", "name": "errors.js", "path": "src/lib/errors.js", "kind": "source", "lang": "JavaScript", "what": "Shared error class carrying an HTTP status code.", "symbols": ["AppError"], "flags": [], "mapped": true}, {"type": "file", "name": "logger.js", "path": "src/lib/logger.js", "kind": "source", "lang": "JavaScript", "what": "Tiny structured logger used everywhere instead of console.log.", "symbols": ["log()"], "flags": [], "mapped": true}, {"type": "file", "name": "money.js", "path": "src/lib/money.js", "kind": "source", "lang": "JavaScript", "what": "Converts between dollars and integer cents. All prices are stored as cents.", "symbols": ["toCents()", "fromCents()"], "flags": ["`src/ui/components/PriceTag.jsx` defines its own `formatPrice()` instead of using `src/lib/money.js`."], "mapped": true}, {"type": "file", "name": "validate.js", "path": "src/lib/validate.js", "kind": "source", "lang": "JavaScript", "what": "Checks request bodies against simple schemas and throws AppError on mismatch.", "symbols": ["validate()"], "flags": [], "mapped": true}]}, {"type": "folder", "name": "services", "path": "src/services", "purpose": "Business rules: pricing, stock, payments, shipping, tax and email. No HTTP code lives here.", "keywords": ["business logic", "price", "cost", "total", "discount", "coupon", "stock", "payment", "stripe", "charge", "refund", "shipping", "tax", "email", "receipt"], "uses": [{"label": "../db/models/", "path": "src/db/models"}, {"label": "../lib/money.js", "path": "src/lib/money.js"}, {"label": "../config.js", "path": "src/config.js"}], "usedBy": [{"label": "../api/", "path": "src/api"}], "channels": ["Stripe API (payments), SMTP server (email)"], "mapped": true, "children": [{"type": "file", "name": "email.js", "path": "src/services/email.js", "kind": "source", "lang": "JavaScript", "what": "Sends transactional email, currently only the order receipt.", "symbols": ["sendReceipt()"], "flags": [], "mapped": true}, {"type": "file", "name": "inventory.js", "path": "src/services/inventory.js", "kind": "source", "lang": "JavaScript", "what": "Holds stock for a cart and releases it again if checkout is abandoned.", "symbols": ["reserveStock()", "releaseStock()"], "flags": [], "mapped": true}, {"type": "file", "name": "payments.js", "path": "src/services/payments.js", "kind": "source", "lang": "JavaScript", "what": "Talks to Stripe: charge a card and refund an order.", "symbols": ["chargeCard()", "refund()"], "flags": [], "mapped": true}, {"type": "file", "name": "pricing.js", "path": "src/services/pricing.js", "kind": "source", "lang": "JavaScript", "what": "Works out what a cart costs: line totals, discounts, tax and shipping added together.", "symbols": ["calculateTotal()", "applyDiscount()"], "flags": [], "mapped": true}, {"type": "file", "name": "shipping.js", "path": "src/services/shipping.js", "kind": "source", "lang": "JavaScript", "what": "Shipping price quotes by destination country and weight.", "symbols": ["quoteShipping()"], "flags": ["`src/services/tax.js` and `src/services/shipping.js` each hard-code their own country rate table."], "mapped": true}, {"type": "file", "name": "tax.js", "path": "src/services/tax.js", "kind": "source", "lang": "JavaScript", "what": "Sales tax by country.", "symbols": ["taxFor()"], "flags": ["`src/services/tax.js` and `src/services/shipping.js` each hard-code their own country rate table."], "mapped": true}]}, {"type": "folder", "name": "ui", "path": "src/ui", "purpose": "React front end: app shell, global styles, and the pages and components folders.", "keywords": ["frontend", "react", "screens", "pages", "components", "css", "styling", "router", "browser"], "uses": [{"label": "pages/", "path": "src/ui/pages"}, {"label": "components/", "path": "src/ui/components"}], "usedBy": [{"label": "../../public/index.html", "path": "public/index.html"}], "channels": ["Calls the HTTP API under /api"], "mapped": true, "children": [{"type": "folder", "name": "components", "path": "src/ui/components", "purpose": "Reusable UI pieces shared across pages.", "keywords": ["widgets", "buttons", "header", "card", "price", "cart line"], "uses": [{"label": "nothing outside this folder", "path": null}], "usedBy": [{"label": "../pages/", "path": "src/ui/pages"}], "channels": [], "mapped": true, "children": [{"type": "file", "name": "Button.jsx", "path": "src/ui/components/Button.jsx", "kind": "source", "lang": "JavaScript", "what": "Styled button shared by all pages.", "symbols": ["Button"], "flags": [], "mapped": true}, {"type": "file", "name": "CartItem.jsx", "path": "src/ui/components/CartItem.jsx", "kind": "source", "lang": "JavaScript", "what": "One line in the cart with quantity controls.", "symbols": ["CartItem"], "flags": [], "mapped": true}, {"type": "file", "name": "Header.jsx", "path": "src/ui/components/Header.jsx", "kind": "source", "lang": "JavaScript", "what": "Site header with cart count.", "symbols": ["Header"], "flags": [], "mapped": true}, {"type": "file", "name": "PriceTag.jsx", "path": "src/ui/components/PriceTag.jsx", "kind": "source", "lang": "JavaScript", "what": "Formatted price label.", "symbols": ["PriceTag", "formatPrice()"], "flags": ["`src/ui/components/PriceTag.jsx` defines its own `formatPrice()` instead of using `src/lib/money.js`."], "mapped": true}, {"type": "file", "name": "ProductCard.jsx", "path": "src/ui/components/ProductCard.jsx", "kind": "source", "lang": "JavaScript", "what": "Product tile used in lists.", "symbols": ["ProductCard"], "flags": [], "mapped": true}]}, {"type": "folder", "name": "pages", "path": "src/ui/pages", "purpose": "One React component per screen.", "keywords": ["screens", "views", "routes", "home", "cart page", "checkout page", "account page"], "uses": [{"label": "../components/", "path": "src/ui/components"}], "usedBy": [{"label": "../App.jsx", "path": "src/ui/App.jsx"}], "channels": [], "mapped": true, "children": [{"type": "file", "name": "Account.jsx", "path": "src/ui/pages/Account.jsx", "kind": "source", "lang": "JavaScript", "what": "Profile and past orders.", "symbols": ["Account"], "flags": [], "mapped": true}, {"type": "file", "name": "CartPage.jsx", "path": "src/ui/pages/CartPage.jsx", "kind": "source", "lang": "JavaScript", "what": "Shows cart lines and the running total.", "symbols": ["CartPage"], "flags": [], "mapped": true}, {"type": "file", "name": "Checkout.jsx", "path": "src/ui/pages/Checkout.jsx", "kind": "source", "lang": "JavaScript", "what": "Address and card form, submits the order.", "symbols": ["Checkout"], "flags": [], "mapped": true}, {"type": "file", "name": "Home.jsx", "path": "src/ui/pages/Home.jsx", "kind": "source", "lang": "JavaScript", "what": "Landing page with featured products.", "symbols": ["Home"], "flags": [], "mapped": true}, {"type": "file", "name": "ProductPage.jsx", "path": "src/ui/pages/ProductPage.jsx", "kind": "source", "lang": "JavaScript", "what": "Single product view with add-to-cart button.", "symbols": ["ProductPage"], "flags": [], "mapped": true}]}, {"type": "file", "name": "App.jsx", "path": "src/ui/App.jsx", "kind": "entry", "lang": "JavaScript", "what": "React app shell: top-level router that maps URLs to pages.", "symbols": ["App"], "flags": [], "mapped": true}, {"type": "file", "name": "styles.css", "path": "src/ui/styles.css", "kind": "source", "lang": "CSS", "what": "Global styles and colour variables.", "symbols": [], "flags": [], "mapped": true}]}, {"type": "file", "name": "config.js", "path": "src/config.js", "kind": "source", "lang": "JavaScript", "what": "Reads environment variables once and exports them as a single config object.", "symbols": ["config"], "flags": [], "mapped": true}, {"type": "file", "name": "server.js", "path": "src/server.js", "kind": "entry", "lang": "JavaScript", "what": "Entry point. Boots the HTTP server, mounts the API routes and connects the database.", "symbols": ["start()"], "flags": [], "mapped": true}]}, {"type": "folder", "name": "tests", "path": "tests", "purpose": "Jest tests for pricing, orders, auth and inventory.", "keywords": [], "uses": [], "usedBy": [], "channels": [], "mapped": true, "children": [{"type": "file", "name": "auth.test.js", "path": "tests/auth.test.js", "kind": "test", "lang": "JavaScript", "what": "Login and logout tests.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "inventory.test.js", "path": "tests/inventory.test.js", "kind": "test", "lang": "JavaScript", "what": "Stock reservation tests.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "orders.test.js", "path": "tests/orders.test.js", "kind": "test", "lang": "JavaScript", "what": "Integration tests for the checkout endpoints.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "pricing.test.js", "path": "tests/pricing.test.js", "kind": "test", "lang": "JavaScript", "what": "Unit tests for totals, discounts and rounding.", "symbols": [], "flags": [], "mapped": true}]}, {"type": "file", "name": ".env", "path": ".env", "kind": "secret", "lang": "", "what": "Not described in the map.", "symbols": [], "flags": [], "mapped": false}, {"type": "file", "name": ".env.example", "path": ".env.example", "kind": "config", "lang": "", "what": "Names of the environment variables the app reads. No values.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "AGENTS.md", "path": "AGENTS.md", "kind": "doc", "lang": "", "what": "Not described in the map.", "symbols": [], "flags": [], "mapped": false}, {"type": "file", "name": "CLAUDE.md", "path": "CLAUDE.md", "kind": "doc", "lang": "", "what": "Not described in the map.", "symbols": [], "flags": [], "mapped": false}, {"type": "file", "name": "Dockerfile", "path": "Dockerfile", "kind": "config", "lang": "", "what": "Container build used for deployment.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "package.json", "path": "package.json", "kind": "config", "lang": "", "what": "npm scripts (start, seed, test) and dependency list.", "symbols": [], "flags": [], "mapped": true}, {"type": "file", "name": "README.md", "path": "README.md", "kind": "doc", "lang": "", "what": "Setup and run instructions.", "symbols": [], "flags": [], "mapped": true}]}, "lookup": [{"q": "where the order total is calculated", "targets": ["src/services/pricing.js"], "symbols": ["calculateTotal()"], "note": "`src/services/pricing.js` → `calculateTotal()`"}, {"q": "where discount codes are applied", "targets": ["src/services/pricing.js"], "symbols": ["applyDiscount()"], "note": "`src/services/pricing.js` → `applyDiscount()`"}, {"q": "login, logout, sessions, auth", "targets": ["src/api/auth.js"], "symbols": ["login()"], "note": "`src/api/auth.js` → `login()`"}, {"q": "charging a card, Stripe, refunds", "targets": ["src/services/payments.js"], "symbols": ["chargeCard()"], "note": "`src/services/payments.js` → `chargeCard()`"}, {"q": "Stripe webhook, payment confirmed", "targets": ["src/api/webhooks.js"], "symbols": ["handleStripeWebhook()"], "note": "`src/api/webhooks.js` → `handleStripeWebhook()`"}, {"q": "stock, inventory, reserving items", "targets": ["src/services/inventory.js"], "symbols": ["reserveStock()"], "note": "`src/services/inventory.js` → `reserveStock()`"}, {"q": "receipt email, sending mail", "targets": ["src/services/email.js"], "symbols": ["sendReceipt()"], "note": "`src/services/email.js` → `sendReceipt()`"}, {"q": "shipping cost, delivery price", "targets": ["src/services/shipping.js"], "symbols": ["quoteShipping()"], "note": "`src/services/shipping.js` → `quoteShipping()`"}, {"q": "sales tax, VAT", "targets": ["src/services/tax.js"], "symbols": ["taxFor()"], "note": "`src/services/tax.js` → `taxFor()`"}, {"q": "database connection, pool", "targets": ["src/db/connection.js"], "symbols": ["connect()"], "note": "`src/db/connection.js` → `connect()`"}, {"q": "table definitions, columns", "targets": ["src/db/schema.sql"], "symbols": [], "note": "`src/db/schema.sql`"}, {"q": "money formatting, cents, currency", "targets": ["src/lib/money.js"], "symbols": ["toCents()", "fromCents()"], "note": "`src/lib/money.js` → `toCents()`, `fromCents()`"}, {"q": "request validation, bad input", "targets": ["src/lib/validate.js"], "symbols": ["validate()"], "note": "`src/lib/validate.js` → `validate()`"}, {"q": "errors and status codes", "targets": ["src/lib/errors.js"], "symbols": [], "note": "`src/lib/errors.js` → `AppError`"}, {"q": "logging", "targets": ["src/lib/logger.js"], "symbols": ["log()"], "note": "`src/lib/logger.js` → `log()`"}, {"q": "checkout screen, card form", "targets": ["src/ui/pages/Checkout.jsx"], "symbols": [], "note": "`src/ui/pages/Checkout.jsx`"}, {"q": "cart screen", "targets": ["src/ui/pages/CartPage.jsx"], "symbols": [], "note": "`src/ui/pages/CartPage.jsx`"}, {"q": "seed demo data", "targets": ["scripts/seed.js"], "symbols": ["seed()"], "note": "`scripts/seed.js` → `seed()`"}, {"q": "deploy, Docker, hosting", "targets": ["docs/DEPLOY.md", "Dockerfile"], "symbols": [], "note": "`docs/DEPLOY.md`, `Dockerfile`"}, {"q": "environment variables", "targets": [".env.example", "src/config.js"], "symbols": [], "note": "`.env.example`, read in `src/config.js`"}], "recipes": [{"q": "how to add a new API endpoint", "targets": ["src/api", "src/api/index.js"], "symbols": ["mountRoutes()"], "note": "create a route file in `src/api/`, then register it in `src/api/index.js` → `mountRoutes()`"}, {"q": "how to add a new database table", "targets": ["src/db/migrations", "src/db/schema.sql", "src/db/models"], "symbols": [], "note": "new numbered file in `src/db/migrations/`, update `src/db/schema.sql`, add a model in `src/db/models/`"}, {"q": "how to add a new page", "targets": ["src/ui/pages", "src/ui/App.jsx"], "symbols": [], "note": "component in `src/ui/pages/`, then add its route in `src/ui/App.jsx`"}, {"q": "how to add a new UI component", "targets": ["src/ui/components", "src/ui/components/Button.jsx"], "symbols": [], "note": "file in `src/ui/components/`, reuse `src/ui/components/Button.jsx` for styling"}, {"q": "how to add a new environment variable", "targets": [".env.example", "src/config.js"], "symbols": [], "note": "list the name in `.env.example`, read it in `src/config.js`"}, {"q": "how to add a new business rule", "targets": ["src/services", "src/api", "tests"], "symbols": [], "note": "write it in `src/services/`, call it from the route in `src/api/`, test in `tests/`"}], "snags": [{"text": "`src/lib/cache.js` is not imported anywhere, so it looks like dead code.", "paths": ["src/lib/cache.js"]}, {"text": "`src/ui/components/PriceTag.jsx` defines its own `formatPrice()` instead of using `src/lib/money.js`.", "paths": ["src/ui/components/PriceTag.jsx", "src/lib/money.js"]}, {"text": "`src/services/tax.js` and `src/services/shipping.js` each hard-code their own country rate table.", "paths": ["src/services/tax.js", "src/services/shipping.js"]}], "fog": [{"name": "node_modules/", "note": "skipped (dependencies, build output or ignored)"}]}</script>
+<script>
+(()=>{
+'use strict';
+const W=JSON.parse(document.getElementById('world-data').textContent);
+const T=16,$=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const rng=seed=>{let s=(seed|0)||123456789;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return((s>>>0)%100000)/100000;};};
+const hash2=(a,b)=>((Math.imul(a,73856093)^Math.imul(b,19349663))>>>0);
+
+/* ---------- world tree ---------- */
+const byPath=new Map();
+(function link(n,p){n.parent=p;byPath.set(n.path,n);(n.children||[]).forEach(c=>link(c,n));})(W.root,null);
+const depthOf=n=>{let d=0;while(n.parent){d++;n=n.parent;}return d;};
+const titleOf=n=>n===W.root?W.project.name:n.name;
+
+/* ---------- sprites ---------- */
+const PAL={o:'#2a1d16',c:'#c96a45',C:'#e59a74',d:'#8f432b',f:'#f3dfc1',n:'#2a1d16',e:'#2a1d16',s:'#2e8b8b',S:'#1f6470',y:'#f2c14e',p:'#e8a58c',w:'#fff8ec',
+ g:'#8b8a84',G:'#b8b7ae',L:'#e2e0d6',b:'#b07a50',B:'#6b4328',P:'#e6d2a8',l:'#b9a37a',k:'#2a1d16',W:'#8a5a3b',V:'#d09b6a',i:'#5a5a58',h:'#e8a58c',H:'#c9786b',m:'#6c8b4a',M:'#4a6636',q:'#8fb064',Y:'#fff1b0',t:'#3f8f9b',x:'#5e3b26',a:'#8a5a3b'};
+function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;fn(g);return c;}
+const R=(g,col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+class Buf{
+  constructor(w,h){this.w=w;this.h=h;this.a=new Array(w*h).fill('.');}
+  set(x,y,c){x|=0;y|=0;if(x>=0&&y>=0&&x<this.w&&y<this.h)this.a[y*this.w+x]=c;}
+  get(x,y){return(x>=0&&y>=0&&x<this.w&&y<this.h)?this.a[y*this.w+x]:'.';}
+  rect(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)this.set(x+i,y+j,c);}
+  ell(cx,cy,rx,ry,c){for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)this.a[y*this.w+x]=c;}}
+  outline(){const add=[];for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){if(this.get(x,y)!=='.')continue;if(this.get(x+1,y)!=='.'||this.get(x-1,y)!=='.'||this.get(x,y+1)!=='.'||this.get(x,y-1)!=='.')add.push([x,y]);}add.forEach(([x,y])=>this.set(x,y,'o'));return this;}
+  canvas(pal){return mk(this.w,this.h,g=>{for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const ch=this.a[y*this.w+x];if(ch!=='.'&&pal[ch]){g.fillStyle=pal[ch];g.fillRect(x,y,1,1);}}});}
+}
+
+/* Clo: a clay-coloured otter with a teal scarf, a satchel and a spark on the belly. */
+function otter(dir,fr){
+  const b=new Buf(20,24),st=[0,1,0,-1][fr];
+  /* otter cues: low side-set ears, wide flat head, big cream muzzle, whiskers, thick tail */
+  if(dir==='d'){
+    b.ell(16.5,18+(st>0?1:0),2.5,4,'d');b.ell(16.5,21+(st>0?1:0),1.6,1.6,'C');
+    b.rect(6,19-(st>0?1:0),3,3,'c');b.rect(11,19-(st<0?1:0),3,3,'c');
+    b.rect(4,12+st,2,5,'c');b.rect(14,12-st,2,5,'c');
+    b.ell(10,15,4.4,4.8,'c');b.ell(10,16,2.6,3.6,'f');
+    [[10,14],[9,15],[10,15],[11,15],[10,16]].forEach(([x,y])=>b.set(x,y,'y'));
+    b.rect(6,11,9,2,'s');b.rect(12,13,2,3,'S');
+    b.ell(10,7.5,6.4,4.4,'c');
+    b.ell(4.4,5,1.7,1.7,'c');b.ell(15.6,5,1.7,1.7,'c');b.set(4,5,'p');b.set(16,5,'p');
+    b.ell(10,10,4.6,2.7,'f');b.rect(9,8,2,2,'n');b.set(10,11,'d');
+    b.rect(6,6,1,2,'e');b.rect(13,6,1,2,'e');
+  }else if(dir==='u'){
+    b.ell(10,20,3.2,3.4,'d');b.ell(10,21.5,1.8,1.6,'C');
+    b.rect(6,19-(st>0?1:0),3,3,'c');b.rect(11,19-(st<0?1:0),3,3,'c');
+    b.rect(4,12+st,2,5,'c');b.rect(14,12-st,2,5,'c');
+    b.ell(10,15,4.4,4.8,'c');
+    b.rect(7,13,6,5,'s');b.rect(7,13,6,2,'S');b.rect(9,15,2,1,'y');
+    b.rect(6,11,9,2,'s');
+    b.ell(10,7.5,6.4,4.4,'c');b.ell(10,5.5,3.6,1.8,'C');
+    b.ell(4.4,5,1.7,1.7,'c');b.ell(15.6,5,1.7,1.7,'c');
+  }else{
+    b.ell(4,17+(st>0?1:0),3.8,2.1,'d');b.set(1,17+(st>0?1:0),'C');
+    b.rect(6-st,19,3,3,'d');b.rect(10+st,19,3,3,'c');
+    b.ell(9,15,5,4.6,'c');b.ell(11.5,16,2.5,3.2,'f');
+    b.rect(8+st,12,3,5,'C');
+    b.rect(6,11,9,2,'s');b.rect(2,12+(st>0?1:0),4,2,'S');
+    b.ell(11,7.5,5,4.2,'c');b.ell(8,4.6,1.6,1.6,'c');b.set(8,4,'p');
+    b.ell(15,9.5,3.4,2.4,'f');b.rect(17,8,2,2,'n');b.rect(13,6,1,2,'e');
+  }
+  b.outline();
+  if(dir==='d'){[[3,10],[2,9],[2,11],[1,10],[16,10],[17,9],[17,11],[18,10]].forEach(([x,y])=>b.set(x,y,'w'));}
+  if(dir==='r'){[[19,10],[18,12],[19,13]].forEach(([x,y])=>b.set(x,y,'w'));}
+  return b.canvas(PAL);
+}
+const OT={};['d','u','r'].forEach(d=>OT[d]=[0,1,2,3].map(f=>otter(d,f)));
+
+const GLYPHS=[["..#..",".##..","#.#..","..##.","..#.."],["#...#",".#.#.","..#..","..#..","..#.."],["#####","#...#","#.#.#","#...#","#####"],["..#..","..#..","#####","..#..","..#.."],["#....","#.##.","##..#","#.##.","#...."],["#...#","##.##","#.#.#","#...#","#...#"]];
+const LANGCOL={JavaScript:'#e0b341',TypeScript:'#4e8fd6',Python:'#5aa469',Go:'#4fb7c9',Rust:'#d1743c',Java:'#c25a4a',Kotlin:'#9a6bd1','C#':'#8a6bd1',Lua:'#4b6fd1',Luau:'#4b6fd1',SQL:'#b074c8',CSS:'#9a6bd1',HTML:'#e2703f',Shell:'#7fbf5a'};
+const cache={};
+const memo=(k,f)=>cache[k]||(cache[k]=f());
+function runeSpr(lang,seed){const b=new Buf(16,16);b.ell(8,9.5,6.8,5.6,'g');b.ell(8,8.5,5.8,4.6,'G');b.rect(4,5,3,1,'L');GLYPHS[seed%GLYPHS.length].forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='#')b.set(6+i,5+j,'r');}));b.outline();return b.canvas({...PAL,r:LANGCOL[lang]||'#d0c3a8'});}
+const acornSpr=()=>{const b=new Buf(16,16);b.ell(8,10,3.9,4.4,'b');b.ell(8,6.6,4.5,2.6,'B');b.rect(8,3,1,2,'B');b.set(6,10,'V');b.set(6,11,'V');return b.outline().canvas(PAL);};
+const scrollSpr=()=>{const b=new Buf(16,16);b.rect(3,4,10,9,'f');b.ell(8,4.5,5.5,1.8,'P');b.ell(8,12.5,5.5,1.8,'P');b.rect(5,7,6,1,'l');b.rect(5,9,5,1,'l');b.rect(5,11,4,1,'l');return b.outline().canvas(PAL);};
+const weirSpr=()=>{const b=new Buf(16,16);[3,7,11].forEach(x=>{b.rect(x,4,2,10,'W');b.rect(x,3,2,1,'V');});b.rect(3,8,10,1,'t');b.rect(3,11,10,1,'t');return b.outline().canvas(PAL);};
+const shellSpr=()=>{const b=new Buf(16,16);b.ell(8,9,6,5,'h');b.rect(3,12,10,2,'h');[5,7,9,11].forEach(x=>b.rect(x,6,1,6,'H'));b.rect(6,13,4,1,'H');return b.outline().canvas(PAL);};
+const chestSpr=()=>{const b=new Buf(16,16);b.rect(3,8,10,6,'W');b.ell(8,8,5,3,'V');b.rect(3,10,10,1,'i');b.rect(7,9,2,3,'y');b.set(8,10,'o');return b.outline().canvas(PAL);};
+const lanternSpr=()=>{const b=new Buf(16,20);b.rect(7,8,2,11,'W');b.rect(4,2,8,7,'y');b.rect(6,4,4,4,'Y');b.rect(3,1,10,2,'x');b.rect(5,18,6,1,'x');return b.outline().canvas(PAL);};
+const signSpr=()=>{const b=new Buf(18,22);b.rect(8,8,2,13,'W');b.rect(2,3,13,7,'V');b.rect(15,4,1,5,'V');b.set(16,6,'V');b.rect(4,5,8,1,'x');b.rect(4,7,6,1,'x');return b.outline().canvas(PAL);};
+const boardSpr=()=>{const b=new Buf(22,22);b.rect(2,2,18,12,'W');b.rect(3,3,16,10,'b');[[4,4],[10,5],[14,4],[6,9],[12,9]].forEach(([x,y])=>{b.rect(x,y,4,3,'f');b.set(x+1,y,'c');});b.rect(4,14,2,7,'W');b.rect(16,14,2,7,'W');return b.outline().canvas(PAL);};
+const snagSpr=()=>{const b=new Buf(26,16);b.ell(13,10.5,11,3.8,'W');b.ell(3,10.5,2.2,3.4,'V');b.rect(14,5,2,4,'W');b.rect(17,6,1,3,'W');b.rect(9,9,6,1,'x');b.outline();[[21,1],[20,2],[21,2],[22,2],[19,3],[20,3],[22,3],[23,3],[19,4],[20,4],[21,4],[22,4],[23,4]].forEach(([x,y])=>b.set(x,y,'y'));b.set(21,3,'k');return b.canvas(PAL);};
+const pileSpr=()=>{const b=new Buf(18,14);b.ell(5,10,4,3,'g');b.ell(12.5,10,4.5,3,'G');b.ell(8.5,6.5,4,3,'g');b.rect(7,6,3,1,'L');return b.outline().canvas(PAL);};
+const treeSpr=()=>{const b=new Buf(24,30);b.rect(10,19,4,10,'W');b.ell(12,12,10.5,10,'M');b.ell(12,11,9,8.5,'m');b.ell(8.5,8,4.5,3.2,'q');return b.outline().canvas(PAL);};
+const fogSpr=()=>mk(44,26,g=>{[[10,16,10,7],[22,13,12,9],[34,17,9,6],[18,18,14,6],[28,19,12,6]].forEach(([x,y,rx,ry],i)=>{g.fillStyle=i%2?'rgba(214,222,222,.9)':'rgba(238,242,240,.92)';g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();});g.fillStyle='rgba(110,128,134,.35)';g.fillRect(6,22,32,2);});
+const LODGE_PAL=[{a:'#8a5a3b',b:'#5e3b26',c:'#b07a50'},{a:'#9a5a45',b:'#6a3a2c',c:'#c27c60'},{a:'#7c6a4a',b:'#524632',c:'#a28d63'}];
+function lodgeSpr(seed){
+  const w=52,h=40,b=new Buf(w,h),r=rng(seed),pl=LODGE_PAL[seed%3],bands=[];
+  for(let k=0;k<14;k++){const row=new Array(w);let x=-Math.floor(r()*6);while(x<w){const len=5+Math.floor(r()*5),col=['a','a','b','c'][Math.floor(r()*4)];for(let i=0;i<len-1;i++)if(x+i>=0&&x+i<w)row[x+i]=col;if(x+len-1>=0&&x+len-1<w)row[x+len-1]='b';x+=len;}bands.push(row);}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(x+.5-26)/24,dy=(y+.5-37)/31;if(dx*dx+dy*dy<=1&&y<=36)b.set(x,y,bands[Math.min(13,Math.floor(y/3))][x]||'a');}
+  for(let i=0;i<14;i++){const x=8+Math.floor(r()*36),y=6+Math.floor(r()*14);if(b.get(x,y)!=='.')b.rect(x,y,2+Math.floor(r()*2),1,r()<.5?'q':'m');}
+  b.outline();b.rect(22,29,8,8,'k');b.ell(26,29,4,3.2,'k');b.rect(21,36,10,1,'b');b.set(25,34,'y');
+  return b.canvas({...PAL,a:pl.a,b:pl.b,c:pl.c});
+}
+
+/* ---------- lexicon ---------- */
+const KIND={source:['Rune Stone','source code'],config:['Acorn','config'],doc:['Scroll','document'],test:['Weir','test'],asset:['Shell','asset'],secret:['Locked Chest','secret'],entry:['Lantern','entry point']};
+const VOICE={
+ source:['Fresh carvings. These do the real work.','A rune stone. Let me read the carvings for you.'],
+ config:['An acorn. Small, but the whole tree is in there.'],
+ doc:['A scroll! Somebody left instructions.'],
+ test:['A weir. It catches bugs before they drift downstream.'],
+ asset:['Pretty. Not much to read in here, though.'],
+ secret:['Locked. I never peek inside secrets. House rules.'],
+ entry:['A lantern. Most journeys start around here.'],
+ folder:['A lodge! Let me tell you who lives here.'],
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function fileSprite(n){
+  if(n.kind==='source')return memo('rune'+n.lang,()=>runeSpr(n.lang,hash(n.lang||'x')));
+  const m={config:acornSpr,doc:scrollSpr,test:weirSpr,asset:shellSpr,secret:chestSpr,entry:lanternSpr};
+  return memo('k'+n.kind,m[n.kind]||acornSpr);
+}
+const lodgeSprite=n=>memo('lodge'+(hash(n.path)%3),()=>lodgeSpr(hash(n.path)%3*7919+13));
+
+/* ---------- rooms ---------- */
+const BIOME=[
+ {base:'#7da356',spk:['#6c8b4a','#8fb064','#6c8b4a','#92b568'],flowers:['#f3dfc1','#e8a58c','#f2c14e'],bank:'#d9c7a1',bs:['#c9b58a','#e8d9b6'],wall:null,water:['#3f8f9b','#6cc0c8','#2f7280'],dim:.06},
+ {base:'#7a5a43',spk:['#6a4a36','#8d6b52','#5e4130'],flowers:null,bank:'#a98a68',bs:['#957656','#bc9d7a'],wall:['#4a3526','#5e4533'],water:['#2f7a86','#5ab0b8','#235f6b'],dim:.3},
+ {base:'#3d4d49',spk:['#334240','#4a5f5a','#2d3a38'],flowers:['#6cc0c8','#4aa38f'],bank:'#5d6f69',bs:['#4b5c57','#71847d'],wall:['#27322f','#34423e'],water:['#235f6b','#3f8f9b','#1b4a55'],dim:.45},
+];
+function paintFloor(Wt,Ht,depth,seed){
+  const r=rng(seed),B=BIOME[Math.min(depth,2)];
+  return mk(Wt*T,Ht*T,g=>{
+    R(g,B.base,0,0,Wt*T,Ht*T);
+    for(let i=0;i<Wt*Ht*5;i++)R(g,B.spk[Math.floor(r()*B.spk.length)],Math.floor(r()*Wt*T),Math.floor(r()*Ht*T),1+Math.floor(r()*2),1);
+    if(B.flowers)for(let i=0;i<Wt*Ht*.3;i++)R(g,B.flowers[Math.floor(r()*B.flowers.length)],Math.floor(r()*Wt*T),2*T+Math.floor(r()*(Ht-6)*T),2,2);
+    R(g,B.bank,0,(Ht-4)*T,Wt*T,T);
+    for(let i=0;i<Wt*5;i++)R(g,B.bs[Math.floor(r()*2)],Math.floor(r()*Wt*T),(Ht-4)*T+Math.floor(r()*T),2,1);
+    if(!B.wall){
+      for(let x=-6;x<Wt*T;x+=15)g.drawImage(SPR.tree,x,-8+(x%2)*2);
+      for(let x=2;x<Wt*T;x+=15)g.drawImage(SPR.tree,x,4);
+      for(let y=10;y<(Ht-4)*T;y+=18){g.drawImage(SPR.tree,-12,y);g.drawImage(SPR.tree,Wt*T-12,y);}
+    }else{
+      R(g,B.wall[0],0,0,Wt*T,2*T);R(g,B.wall[0],0,0,T,Ht*T);R(g,B.wall[0],Wt*T-T,0,T,Ht*T);
+      for(let y=0;y<2*T;y+=8){R(g,B.wall[1],0,y,Wt*T,1);for(let x=(y/8%2)*8;x<Wt*T;x+=16)R(g,B.wall[1],x,y,1,8);}
+      for(let y=0;y<Ht*T;y+=8){R(g,B.wall[1],0,y,T,1);R(g,B.wall[1],Wt*T-T,y,T,1);}
+      R(g,'rgba(0,0,0,.25)',0,2*T,Wt*T,3);
+    }
+  });
+}
+let SPR={};
+SPR.tree=treeSpr();SPR.fog=fogSpr();SPR.sign=signSpr();SPR.board=boardSpr();SPR.snag=snagSpr();SPR.pile=pileSpr();
+
+function buildRoom(node){
+  const depth=depthOf(node);
+  const lodges=node.children.filter(c=>c.type==='folder').slice(0,24);
+  const files=node.children.filter(c=>c.type==='file');
+  const items=[];
+  if(node===W.root){items.push({k:'sign'});if(W.recipes.length)items.push({k:'board'});if(W.snags.length)items.push({k:'snag'});}
+  const MAXF=34;let shown=files,rest=[];
+  if(files.length>MAXF){shown=files.slice(0,MAXF-1);rest=files.slice(MAXF-1);}
+  shown.forEach(f=>items.push({k:'file',node:f}));
+  if(rest.length)items.push({k:'pile',rest});
+  if(node===W.root)W.fog.forEach(f=>items.push({k:'fog',fog:f}));
+  const nL=lodges.length,nI=items.length;
+  const Wt=clamp(Math.max(4+6*Math.min(nL,4),4+4*Math.min(nI,6)),20,34);
+  const perL=Math.max(1,Math.floor((Wt-4)/6)),perI=Math.max(1,Math.floor((Wt-4)/4));
+  const rowsL=Math.ceil(nL/perL),rowsI=Math.ceil(nI/perI);
+  const Ht=Math.max(14,3+rowsL*6+rowsI*4+2+4);
+  const objs=[],solids=[];
+  const place=(i,n,per,pitch)=>{const row=Math.floor(i/per),col=i%per,rc=Math.min(per,n-row*per),x0=(Wt-rc*pitch)/2;return{row,x:(x0+col*pitch+pitch/2)*T};};
+  lodges.forEach((c,i)=>{
+    const p=place(i,nL,perL,6),y=(3+p.row*6+3.3)*T,fc=c.children.filter(x=>x.type==='file').length,lc=c.children.length-fc;
+    objs.push({id:c.path,kind:'lodge',node:c,x:p.x,y,spr:lodgeSprite(c),ax:26,ay:37,label:c.name+'/',sub:fc+(lc?'+'+lc:''),ix:p.x,iy:y-4,door:{x:p.x-5,y:y-9,w:10,h:10}});
+    solids.push({x:p.x-24,y:y-37,w:19,h:36},{x:p.x+5,y:y-37,w:19,h:36},{x:p.x-5,y:y-37,w:10,h:27});
+  });
+  items.forEach((it,i)=>{
+    const p=place(i,nI,perI,4),y=(3+rowsL*6+p.row*4+2.4)*T,x=p.x;
+    let o;
+    if(it.k==='file'){const n=it.node,s=fileSprite(n);o={id:n.path,kind:'file',node:n,x,y,spr:s,ax:s.width/2,ay:s.height-1,label:n.name,ix:x,iy:y-6,warn:n.flags.length>0};solids.push({x:x-5,y:y-5,w:10,h:5});}
+    else if(it.k==='sign'){o={id:'@sign',kind:'sign',x,y,spr:SPR.sign,ax:9,ay:21,label:'Trailhead',ix:x,iy:y-6};solids.push({x:x-3,y:y-4,w:6,h:4});}
+    else if(it.k==='board'){o={id:'@board',kind:'board',x,y,spr:SPR.board,ax:11,ay:21,label:'Recipe board',ix:x,iy:y-6};solids.push({x:x-9,y:y-6,w:18,h:6});}
+    else if(it.k==='snag'){o={id:'@snag',kind:'snag',x,y,spr:SPR.snag,ax:13,ay:15,label:'Snag log',ix:x,iy:y-5};solids.push({x:x-10,y:y-5,w:20,h:5});}
+    else if(it.k==='pile'){o={id:'@pile',kind:'pile',rest:it.rest,x,y,spr:SPR.pile,ax:9,ay:13,label:'+'+it.rest.length+' more',ix:x,iy:y-5};solids.push({x:x-6,y:y-4,w:12,h:4});}
+    else{o={id:'@fog'+it.fog.name,kind:'fog',fog:it.fog,x,y,spr:SPR.fog,ax:22,ay:25,label:it.fog.name,ix:x,iy:y-8};solids.push({x:x-18,y:y-12,w:36,h:12});}
+    objs.push(o);
+  });
+  return{node,depth,w:Wt,h:Ht,objs,solids,floor:paintFloor(Wt,Ht,depth,hash(node.path||'root')),exit:node.parent?{x:Wt*T/2,w:16}:null};
+}
+
+/* ---------- state ---------- */
+const cvs=$('#c'),ctx=cvs.getContext('2d');
+let DPR=1,S=3,room=null,fade=null,pulse=null,started=false,notesOpen=false,sniffOpen=false,bannerTimer=0,clock=0;
+const P={x:0,y:0,dir:'d',fr:0,ft:0,moving:false};
+const keys=new Set();
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);cvs.width=Math.floor(innerWidth*DPR);cvs.height=Math.floor(innerHeight*DPR);S=Math.max(2,Math.floor(Math.min(cvs.width/(24*T),cvs.height/(13*T))));}
+addEventListener('resize',resize);resize();
+
+function spawnFord(){P.x=room.w*T/2;P.y=(room.h-4)*T+4;P.dir='u';}
+function enterRoom(node,mode,focus,quiet){
+  const go=()=>{
+    room=buildRoom(node);
+    if(mode==='obj'){
+      const o=room.objs.find(o=>o.id===focus)||room.objs.find(o=>o.kind==='pile'&&o.rest.some(n=>n.path===focus));
+      if(o){P.x=o.x;P.y=o.y+(o.kind==='lodge'?16:12);P.dir='u';pulse=quiet?null:{id:o.id,t:0};}else spawnFord();
+    }else spawnFord();
+    P.moving=false;updateTrail();showBanner(node);closeNotes();
+  };
+  if(!room){go();return;}
+  fade={t:0,dir:1,fn:go};
+}
+function travel(path){
+  const n=byPath.get(path);if(!n)return;
+  closeNotes();closeSniff();
+  if(n.type==='folder'){if(room&&room.node===n)return;enterRoom(n,'ford');}
+  else if(room&&room.node===n.parent){const o=room.objs.find(o=>o.id===n.path);if(o){P.x=o.x;P.y=o.y+12;P.dir='u';pulse={id:o.id,t:0};}}
+  else enterRoom(n.parent,'obj',n.path);
+}
+function leaveRoom(){if(room.node.parent)enterRoom(room.node.parent,'obj',room.node.path,true);}
+
+function updateTrail(){
+  const chain=[];for(let n=room.node;n;n=n.parent)chain.unshift(n);
+  $('#trail').innerHTML=chain.map((n,i)=>i===chain.length-1?'<b>'+esc(titleOf(n))+'</b>':'<a data-go="'+esc(n.path)+'">'+esc(titleOf(n))+'</a><span class="sep">›</span>').join(' ');
+}
+function showBanner(node){
+  const b=$('#banner');
+  b.innerHTML='<div class="kick">'+(node===W.root?'Project root · the Landing':'Lodge interior · <code>'+esc(node.path)+'/</code>')+'</div><h1>'+esc(titleOf(node))+'</h1><p>'+md(node.purpose)+'</p>';
+  b.style.opacity=1;clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.style.opacity=0,3800);
+}
+
+/* ---------- notes ---------- */
+const sect=(t,b)=>'<section><h3>'+t+'</h3>'+b+'</section>';
+const chips=(a,cl)=>'<div class="chips">'+a.map(x=>'<span class="chip '+(cl||'')+'">'+esc(x)+'</span>').join('')+'</div>';
+const linkList=a=>'<ul class="links">'+a.map(x=>x.path!=null?'<li><a data-go="'+esc(x.path)+'">'+esc(x.label)+'</a></li>':'<li>'+md(x.label)+'</li>').join('')+'</ul>';
+function showNotes(kick,title,path,voice,body){
+  const el=$('#notes');
+  el.innerHTML='<canvas class="portrait" width="80" height="64"></canvas><div><div class="kick">'+kick+'</div><h2>'+esc(title)+'</h2>'+(path?'<div><code>'+esc(path)+'</code></div>':'')+(voice?'<p class="voice">'+esc(voice)+'</p>':'')+body+'<div class="foot"><kbd>E</kbd> or <kbd>Esc</kbd> to close · walk away to close</div></div>';
+  const g=el.querySelector('canvas').getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(OT.d[0],0,0,20,14,0,4,80,56);
+  el.hidden=false;notesOpen=true;$('#prompt').hidden=true;
+}
+function closeNotes(){$('#notes').hidden=true;notesOpen=false;}
+function notesFile(n){
+  const k=KIND[n.kind]||KIND.source;let b='';
+  if(n.kind==='secret')b=sect('Locked','<p>This file exists, but the map deliberately did not open it. Secrets stay secret.</p>');
+  else b=sect('What it does','<p>'+md(n.what)+'</p>');
+  if(n.symbols.length)b+=sect('Runes <small style="opacity:.6;text-transform:none;letter-spacing:0">key functions and classes</small>',chips(n.symbols));
+  n.flags.forEach(f=>b+='<div class="snag"><b>Snag.</b> '+md(f)+'</div>');
+  b+=sect('Lives in','<a data-go="'+esc(n.parent.path)+'">'+esc(titleOf(n.parent))+(n.parent===W.root?'':'/')+'</a>');
+  showNotes(k[0]+' · '+k[1]+(n.lang?' · '+n.lang:''),n.name,n.path,pick(VOICE[n.kind]||VOICE.source),b);
+}
+function notesFolder(n){
+  const fc=n.children.filter(c=>c.type==='file').length,lc=n.children.length-fc;let b=sect('Purpose','<p>'+md(n.purpose)+'</p>');
+  if(n.keywords.length)b+=sect('Scents <small style="opacity:.6;text-transform:none;letter-spacing:0">words that lead here</small>',chips(n.keywords,'scent'));
+  if(n.uses.length)b+=sect('Upstream <small style="opacity:.6;text-transform:none;letter-spacing:0">what this draws from</small>',linkList(n.uses));
+  if(n.usedBy.length)b+=sect('Downstream <small style="opacity:.6;text-transform:none;letter-spacing:0">what draws from this</small>',linkList(n.usedBy));
+  if(n.channels.length)b+=sect('Channels <small style="opacity:.6;text-transform:none;letter-spacing:0">network edges</small>',linkList(n.channels.map(c=>({label:c,path:null}))));
+  b+=sect('Inside','<p>'+fc+' stone'+(fc===1?'':'s')+(lc?' and '+lc+' lodge'+(lc===1?'':'s'):'')+'.</p>');
+  if(n!==W.root&&room.node!==n)b+='<a class="go" data-go="'+esc(n.path)+'">Dive in</a>';
+  showNotes(n===W.root?'The Landing · project root':'Lodge · folder',titleOf(n),n.path?n.path+'/':'',pick(VOICE.folder),b);
+}
+function notesSpecial(o){
+  if(o.kind==='sign'){const p=W.project;
+    showNotes('Trailhead','Start here','','Welcome to the water. Here is the short version.',
+      sect('What this is','<p>'+md(p.what)+'</p>')+sect('How to run',p.run.length?'<ul class="links">'+p.run.map(r=>'<li><code>'+esc(r)+'</code></li>').join('')+'</ul>':'<p>None found.</p>')+sect('Tide mark','<p>Mapped '+esc(p.mapped)+' · commit '+esc(p.commit)+' · by '+esc(p.by)+'</p>'));}
+  else if(o.kind==='board'){
+    showNotes('Recipe board','How do I add a new…?','','Recipes! Follow the steps and nobody gets lost.',
+      '<ul class="links">'+W.recipes.map(r=>'<li style="margin-top:8px">'+(r.targets.length?'<a data-go="'+esc(r.targets[0])+'">'+esc(r.q)+'</a>':esc(r.q))+'<br><small>'+md(r.note)+'</small></li>').join('')+'</ul>');}
+  else if(o.kind==='snag'){
+    showNotes('Snag log','Known snags','','Mind the logs. These trip people up.',W.snags.map(s=>'<div class="snag">'+md(s.text)+(s.paths.length?'<br>'+s.paths.map(p=>'<a data-go="'+esc(p)+'">'+esc(p)+'</a>').join(' · '):'')+'</div>').join(''));}
+  else if(o.kind==='pile'){
+    showNotes('Drift pile','More stones','','Too many to carry in one trip.',sect('Also in this lodge',linkList(o.rest.map(n=>({label:n.name,path:n.path})))));}
+  else if(o.kind==='fog'){
+    showNotes('Fog bank · not mapped',o.fog.name,'','I keep out of the fog. The map skips it on purpose.',sect('Why','<p>'+md(o.fog.note)+'</p>'));}
+}
+function openFor(o){
+  if(!o){notesFolder(room.node);return;}
+  if(o.kind==='file')notesFile(o.node);else if(o.kind==='lodge')notesFolder(o.node);else notesSpecial(o);
+}
+
+/* ---------- sniff ---------- */
+const IDX=[];byPath.forEach(n=>IDX.push({n,name:n.name.toLowerCase(),path:n.path.toLowerCase(),kw:(n.keywords||[]).join(' ').toLowerCase(),text:((n.purpose||n.what||'')+' '+(n.symbols||[]).join(' ')).toLowerCase()}));
+let sel=0,cur=[];
+const quickItem=(r,tag)=>({tag,name:r.q,sub:r.targets[0]||'',desc:r.note.replace(/`/g,''),go:r.targets[0]});
+function sniffItems(q){
+  const toks=q.toLowerCase().split(/[^a-z0-9_.]+/).filter(Boolean);
+  if(!toks.length){
+    const out=W.recipes.map(r=>quickItem(r,'recipe'));
+    (function walk(n,d){if(n!==W.root)out.push({tag:'den',name:n.name+'/',sub:n.path+'/',desc:n.purpose,go:n.path,pad:d-1});n.children.filter(c=>c.type==='folder').forEach(c=>walk(c,d+1));})(W.root,0);
+    return out;
+  }
+  const res=[];
+  for(const e of IDX){if(e.n===W.root)continue;let s=0,ok=true;for(const t of toks){let h=0;if(e.name.includes(t))h+=6;if(e.path.includes(t))h+=3;if(e.kw.includes(t))h+=3;if(e.text.includes(t))h+=1;if(!h){ok=false;break;}s+=h;}
+    if(ok)res.push({s:s+(e.n.type==='folder'?.5:0),it:{tag:e.n.type==='folder'?'den':'rune',name:e.n.name+(e.n.type==='folder'?'/':''),sub:e.n.path,desc:e.n.type==='folder'?e.n.purpose:e.n.what,go:e.n.path}});}
+  for(const r of W.recipes.concat(W.lookup)){const t=(r.q+' '+r.note).toLowerCase();let s=2,ok=true;for(const k of toks){if(t.includes(k))s+=3;else{ok=false;break;}}if(ok)res.push({s:s+2,it:quickItem(r,W.recipes.includes(r)?'recipe':'quick')});}
+  return res.sort((a,b)=>b.s-a.s).slice(0,14).map(x=>x.it);
+}
+function renderSniff(){
+  cur=sniffItems($('#q').value);sel=clamp(sel,0,Math.max(0,cur.length-1));
+  $('#results').innerHTML=cur.length?cur.map((it,i)=>'<li data-i="'+i+'" class="'+(i===sel?'sel':'')+'"><span class="tag t-'+it.tag+'">'+it.tag+'</span><div style="padding-left:'+((it.pad||0)*14)+'px"><b>'+esc(it.name)+'</b><small>'+esc(it.sub)+'</small><em>'+esc((it.desc||'').slice(0,110))+'</em></div></li>').join(''):'<li style="cursor:default"><span></span><div>No scent found. Try another word.</div></li>';
+}
+function openSniff(){closeNotes();sniffOpen=true;keys.clear();$('#sniff').hidden=false;$('#prompt').hidden=true;$('#q').value='';sel=0;renderSniff();setTimeout(()=>$('#q').focus(),0);}
+function closeSniff(){sniffOpen=false;$('#sniff').hidden=true;$('#q').blur();}
+function pickSniff(i){const it=cur[i];if(it&&it.go!=null)travel(it.go);}
+$('#q').addEventListener('input',()=>{sel=0;renderSniff();});
+$('#results').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)pickSniff(+li.dataset.i);});
+
+/* ---------- input ---------- */
+const MOVE={w:'u',arrowup:'u',s:'d',arrowdown:'d',a:'l',arrowleft:'l',d:'r',arrowright:'r'};
+let running=false;
+const dust=[];
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='shift')running=true;
+  if(!started){if((k==='enter'||k===' ')&&!e.repeat){e.preventDefault();start();}return;}
+  if(performance.now()-startedAt<400)return;
+  if(sniffOpen){
+    if(k==='escape'){closeSniff();}
+    else if(k==='arrowdown'){e.preventDefault();sel=Math.min(cur.length-1,sel+1);renderSniff();$('#results .sel')&&$('#results .sel').scrollIntoView({block:'nearest'});}
+    else if(k==='arrowup'){e.preventDefault();sel=Math.max(0,sel-1);renderSniff();$('#results .sel')&&$('#results .sel').scrollIntoView({block:'nearest'});}
+    else if(k==='enter'){e.preventDefault();pickSniff(sel);}
+    return;
+  }
+  if(k==='escape'){closeNotes();return;}
+  if(k==='e'||k==='enter'||k===' '){e.preventDefault();if(e.repeat)return;if(notesOpen)closeNotes();else openFor(nearest());return;}
+  if(k==='/'||k==='tab'){e.preventDefault();openSniff();return;}
+  if(MOVE[k]){e.preventDefault();running=e.shiftKey;if(notesOpen)closeNotes();keys.add(MOVE[k]);}
+});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='shift')running=false;const m=MOVE[k];if(m)keys.delete(m);});
+addEventListener('blur',()=>{keys.clear();running=false;});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();travel(a.dataset.go);}});
+
+/* ---------- play ---------- */
+function blocked(x,y){
+  const l=x-4,r=x+4,t=y-2,b=y+2;
+  if(l<T*1.3||r>room.w*T-T*1.3||t<2*T+6)return true;
+  if(y>room.h*T-5){if(!(room.exit&&Math.abs(x-room.exit.x)<room.exit.w/2+2)||y>room.h*T+6)return true;}
+  for(const s of room.solids)if(l<s.x+s.w&&r>s.x&&t<s.y+s.h&&b>s.y)return true;
+  return false;
+}
+function nearest(){let best=null,bd=26;for(const o of room.objs){const d=Math.hypot(P.x-o.ix,P.y-o.iy);if(d<bd){bd=d;best=o;}}return best;}
+let near=null;
+function update(dt){
+  clock+=dt;
+  if(fade){fade.t+=fade.dir*dt*5.5;if(fade.dir>0&&fade.t>=1){fade.t=1;fade.fn();fade.dir=-1;}else if(fade.dir<0&&fade.t<=0)fade=null;}
+  if(!room)return;
+  if(pulse){pulse.t+=dt;if(pulse.t>5)pulse=null;}
+  const free=started&&!sniffOpen&&!fade;
+  let dx=0,dy=0;
+  if(free){if(keys.has('l'))dx--;if(keys.has('r'))dx++;if(keys.has('u'))dy--;if(keys.has('d'))dy++;}
+  P.moving=!!(dx||dy);
+  if(P.moving){
+    const swim=P.y>(room.h-3)*T-1,run=running&&free,sp=(swim?44:62)*(run?1.7:1)*dt,n=Math.hypot(dx,dy);
+    const nx=P.x+dx/n*sp;if(!blocked(nx,P.y))P.x=nx;
+    const ny=P.y+dy/n*sp;if(!blocked(P.x,ny))P.y=ny;
+    P.dir=dy<0&&!dx?'u':dy>0&&!dx?'d':dx<0?'l':'r';
+    P.ft+=dt*(swim?6:9)*(run?1.7:1);P.fr=Math.floor(P.ft)%4;
+    P.run=run;
+    if(run&&!swim&&(P.dustT=(P.dustT||0)+dt)>.07){P.dustT=0;dust.push({x:P.x+(Math.random()-.5)*5,y:P.y+1,t:0});}
+  }else{P.ft=0;P.run=false;}
+  for(let i=dust.length-1;i>=0;i--){dust[i].t+=dt;if(dust[i].t>.4)dust.splice(i,1);}
+  if(free){
+    if(room.exit&&P.y>room.h*T-2&&Math.abs(P.x-room.exit.x)<room.exit.w/2+2){leaveRoom();return;}
+    for(const o of room.objs)if(o.door&&P.x+4>o.door.x&&P.x-4<o.door.x+o.door.w&&P.y+2>o.door.y&&P.y-2<o.door.y+o.door.h){enterRoom(o.node,'ford');return;}
+  }
+  near=free?nearest():null;
+  const pr=$('#prompt');
+  if(near&&!notesOpen){const lab=near.kind==='lodge'?'Walk in to dive, or <kbd>E</kbd> to look at '+esc(near.label):'<kbd>E</kbd> Look at '+esc(near.label);pr.innerHTML=lab;pr.hidden=false;}else pr.hidden=true;
+}
+
+function render(){
+  const cw=cvs.width,ch=cvs.height;
+  ctx.imageSmoothingEnabled=false;ctx.fillStyle='#17211d';ctx.fillRect(0,0,cw,ch);
+  if(!room)return;
+  const vw=cw/S,vh=ch/S;
+  let cx=P.x-vw/2,cy=P.y-vh/2-6;
+  cx=room.w*T<=vw?(room.w*T-vw)/2:clamp(cx,0,room.w*T-vw);
+  cy=room.h*T<=vh?(room.h*T-vh)/2:clamp(cy,0,room.h*T-vh);
+  cx=Math.round(cx);cy=Math.round(cy);
+  const X=x=>Math.round((x-cx)*S),Y=y=>Math.round((y-cy)*S),B=BIOME[Math.min(room.depth,2)];
+  ctx.drawImage(room.floor,X(0),Y(0),room.w*T*S,room.h*T*S);
+  /* water */
+  const wy=(room.h-3)*T;
+  ctx.fillStyle=B.water[0];ctx.fillRect(X(0),Y(wy),room.w*T*S,3*T*S);
+  ctx.fillStyle=B.water[1];ctx.fillRect(X(0),Y(wy),room.w*T*S,S);
+  for(let ty=0;ty<3;ty++)for(let tx=0;tx<room.w;tx++){const h=hash2(tx,ty);for(let k=0;k<2;k++){const x=tx*T+((h>>(k*5))%12+clock*(7+k*4))%16,w=Math.min(5,tx*T+T-x);if(w>0){ctx.fillStyle=k?B.water[1]:B.water[2];ctx.fillRect(X(x),Y(wy+ty*T+3+k*7+(h>>9)%3),w*S,S);}}}
+  if(room.exit){
+    ctx.fillStyle='#9a9a94';
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(X(room.exit.x+(i%2?3:-3)),Y(wy+i*T+8),7*S,4*S,0,0,7);ctx.fill();}
+    ctx.fillStyle='#b8b7ae';
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(X(room.exit.x+(i%2?3:-3)),Y(wy+i*T+7),6*S,3*S,0,0,7);ctx.fill();}
+  }
+  /* sorted things */
+  const fpx=Math.round(DPR*(9+S*1.4));
+  const list=room.objs.map(o=>({y:o.y,o}));list.push({y:P.y,p:1});list.sort((a,b)=>a.y-b.y);
+  for(const d of list){
+    if(d.p){drawPlayer(X,Y,B);continue;}
+    const o=d.o;
+    if(o.kind==='fog'){ctx.globalAlpha=.92+.08*Math.sin(clock*1.5+o.x);}
+    ctx.drawImage(o.spr,X(o.x-o.ax),Y(o.y-o.ay),o.spr.width*S,o.spr.height*S);ctx.globalAlpha=1;
+    if(o.warn){ctx.fillStyle='#f2c14e';ctx.fillRect(X(o.x+4),Y(o.y-16),3*S,3*S);ctx.fillStyle='#2a1d16';ctx.fillRect(X(o.x+5),Y(o.y-15),S,S);}
+    if(o.node&&o.node.kind==='entry'){const g=ctx.createRadialGradient(X(o.x),Y(o.y-14),0,X(o.x),Y(o.y-14),28*S);const a=.3+.1*Math.sin(clock*3);g.addColorStop(0,'rgba(242,193,78,'+a+')');g.addColorStop(1,'rgba(242,193,78,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(X(o.x)-28*S,Y(o.y-14)-28*S,56*S,56*S);ctx.globalCompositeOperation='source-over';}
+  }
+  if(pulse){const o=room.objs.find(o=>o.id===pulse.id);if(o){const k=(clock*1.4)%1;ctx.strokeStyle='rgba(242,193,78,'+(1-k)+')';ctx.lineWidth=2*DPR;ctx.beginPath();ctx.ellipse(X(o.x),Y(o.y-6),(10+k*20)*S,(6+k*11)*S,0,0,7);ctx.stroke();}}
+  /* labels */
+  ctx.font='bold '+fpx+"px ui-monospace,Consolas,Menlo,monospace";ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,fpx/3);ctx.strokeStyle='#2a1d16';
+  for(const o of room.objs){
+    let t=o.label.length>20?o.label.slice(0,19)+'…':o.label;if(o.kind==='lodge')t+='  ·  '+o.sub;
+    const isN=o===near,px=X(o.x),py=Y(o.y)+S*2+fpx;
+    ctx.strokeText(t,px,py);ctx.fillStyle=isN?'#f2c14e':'#f4f0e6';ctx.fillText(t,px,py);
+    if(isN){ctx.fillStyle='#f2c14e';const by=Y(o.y-(o.spr.height-o.ay))-S*(4+Math.sin(clock*6)*1.5)-S*2;ctx.beginPath();ctx.moveTo(px-3*S,by-3*S);ctx.lineTo(px+3*S,by-3*S);ctx.lineTo(px,by);ctx.fill();}
+  }
+  if(room.exit){const t='↓ '+(room.node.parent===W.root?W.project.name:room.node.parent.name);ctx.strokeText(t,X(room.exit.x),Y(wy-10));ctx.fillStyle='#f4f0e6';ctx.fillText(t,X(room.exit.x),Y(wy-10));}
+  /* mood */
+  if(B.dim>0){const sx=X(P.x),sy=Y(P.y-8),g=ctx.createRadialGradient(sx,sy,24*S,sx,sy,Math.max(cw,ch)*.62);g.addColorStop(0,'rgba(10,14,20,0)');g.addColorStop(1,'rgba(10,14,20,'+B.dim+')');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);}
+  if(fade){ctx.fillStyle='rgba(23,33,29,'+clamp(fade.t,0,1)+')';ctx.fillRect(0,0,cw,ch);}
+}
+function drawPlayer(X,Y,B){
+  const swim=P.y>(room.h-3)*T-1,key=P.dir==='l'?'r':P.dir,spr=OT[key][P.moving?P.fr:0];
+  const x=X(P.x-10),y=Y(P.y-21.5+(swim?3:0));
+  for(const d of dust){const k=d.t/.4;ctx.fillStyle='rgba(235,225,200,'+(.55*(1-k))+')';const r=(1.5+k*2.5)*S;ctx.fillRect(Math.round(X(d.x)-r/2),Math.round(Y(d.y-k*4)-r/2),Math.ceil(r),Math.ceil(r));}
+  if(!swim){ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(X(P.x),Y(P.y+1),6*S,2*S,0,0,7);ctx.fill();}
+  ctx.save();
+  if(swim){ctx.beginPath();ctx.rect(x,y,20*S,15*S);ctx.clip();}
+  if(P.dir==='l'){ctx.translate(x+20*S,y);ctx.scale(-1,1);ctx.drawImage(spr,0,0,20*S,24*S);}
+  else ctx.drawImage(spr,x,y,20*S,24*S);
+  ctx.restore();
+  if(swim){const k=(clock*(P.run?3:1.6))%1;ctx.strokeStyle='rgba(244,240,230,'+(.7*(1-k))+')';ctx.lineWidth=Math.max(1,DPR);ctx.beginPath();ctx.ellipse(X(P.x),Y(P.y+1),(7+k*7)*S,(2.5+k*2.5)*S,0,0,7);ctx.stroke();ctx.beginPath();ctx.ellipse(X(P.x),Y(P.y+1),7*S,2.5*S,0,0,7);ctx.stroke();}
+}
+
+/* ---------- boot ---------- */
+let startedAt=0;
+function start(){started=true;startedAt=performance.now();$('#intro').hidden=true;showBanner(room.node);}
+$('#start').addEventListener('click',start);
+$('#introName').textContent=W.project.name;
+(()=>{const g=$('#introClo').getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(OT.d[0],0,0,20,24,40,0,80,96);})();
+enterRoom(W.root,'ford');
+$('#banner').style.opacity=0;
+let last=performance.now();
+(function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(loop);})(last);
+window.HOLT={travel,room:()=>room&&room.node.path,player:P,world:W,open:openFor,nearest};
+})();
+</script>
+</body>
+</html>
