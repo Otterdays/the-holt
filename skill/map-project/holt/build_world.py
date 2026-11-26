@@ -17,7 +17,10 @@ SKIP_DIRS = {".git", "node_modules", "vendor", "dist", "build", "out", "bin", "o
              ".import", "Packages", "ServerPackages", "DevPackages", ".idea", ".vs"}
 MAP_NAMES = {"PROJECT_MAP.md", "_MAP.md", "THE_HOLT.html"}
 SECRET_RE = re.compile(r"^(\.env(\..+)?|.*\.(pem|key|p12|pfx)|id_rsa.*|credentials.*|secrets?(\..*)?|"
-                       r".*keypair.*|wallet.*\.json|.*(token|password|passwd).*)$", re.I)
+                       r".*keypair.*|wallet.*\.json)$", re.I)
+# "token"/"password" in a name only means a secret when the file is not code, styles or a doc:
+# tokenizer.py, tokens.css and password_reset.js are ordinary source and must stay visible.
+SECRET_WORD_RE = re.compile(r"token|password|passwd", re.I)
 SECRET_OK = re.compile(r"\.env\.(example|sample|template)$", re.I)
 ASSET_EXT = {"png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "bmp", "psd", "wav", "mp3", "ogg", "flac", "mp4",
              "webm", "mov", "fbx", "obj", "glb", "gltf", "ttf", "otf", "woff", "woff2", "blend", "tga", "dds"}
@@ -31,6 +34,7 @@ LANG = {"js": "JavaScript", "jsx": "JavaScript", "mjs": "JavaScript", "cjs": "Ja
         "rb": "Ruby", "php": "PHP", "sql": "SQL", "css": "CSS", "scss": "CSS", "html": "HTML", "sh": "Shell",
         "ps1": "PowerShell", "bat": "Batch", "swift": "Swift"}
 MIN_ASSET_FOLD = 8
+TEST_DIRS = {"test", "tests", "__tests__", "spec", "specs"}
 
 
 def read(path):
@@ -42,14 +46,23 @@ def ext_of(name):
     return name.rsplit(".", 1)[-1].lower() if "." in name.strip(".") else ""
 
 
+def is_secret(name):
+    if SECRET_OK.search(name):
+        return False
+    if SECRET_RE.match(name):
+        return True
+    e = ext_of(name)
+    return bool(SECRET_WORD_RE.search(name)) and e not in LANG and e not in ("md", "rst", "adoc")
+
+
 def classify(name, rel):
-    if SECRET_RE.match(name) and not SECRET_OK.search(name):
+    if is_secret(name):
         return "secret", ""
     e = ext_of(name)
     lang = LANG.get(e, "")
     low = name.lower()
     parts = rel.lower().split("/")
-    if re.search(r"(\.|_)(test|spec)(\.|_)|^test_", low) or "tests" in parts[:-1] or "__tests__" in parts[:-1]:
+    if re.search(r"(\.|_)(test|spec)(\.|_)|^test_", low) or TEST_DIRS & set(parts[:-1]):
         return "test", lang
     if e in ASSET_EXT:
         return "asset", ""

@@ -78,7 +78,7 @@ Sample lines: "Welcome to the water. Here is the short version." / "I keep out o
 
 ## Controls
 
-`WASD` or arrows move. `E`, `Enter` or `Space` looks at what is in front of Clo. `/` or `Tab` opens Sniff. `Esc` closes panels. Walking into a lodge door enters it. Swimming off the south edge goes up one level. Links inside panels jump straight to that file.
+`WASD` or arrows move. `Shift` runs. `E`, `Enter` or `Space` looks at what is in front of Clo. `/` or `Tab` opens Sniff. `Esc` closes panels. Walking into a lodge door enters it. Swimming off the south edge goes up one level. Links inside panels jump straight to that file.
 
 ## World data contract
 

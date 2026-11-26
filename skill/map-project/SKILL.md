@@ -8,7 +8,6 @@ description: "Build or refresh a map of a codebase so future agents (and people)
 > **For the human:** If this is installed as a skill, just say *"map this codebase"* in the
 > project. You will be asked to pick one of two options: the **index map** (plain files for
 > agents) or **The Holt** (the same index, plus an explorable game you open in a browser).
-> Otherwise say: *"Read PROJECT_MAP_PROTOCOL.md on my Desktop and follow it for this project."*
 > After big changes: *"update the project map"*.
 
 ## The goal
@@ -18,7 +17,8 @@ You are building an **index** of this project for future agents, not documentati
 X?" or "how do I add a new Y?". It reads at most two small map files, then opens the right
 file on the first try, without searching the file tree.
 
-**Read this whole file before you start.**
+**Read this whole file before you start.** Option A also needs `holt/BUILD.md` (next to this
+file), but only at Step 7.
 
 ## Before you start
 
@@ -62,7 +62,8 @@ Rules for the choice:
 2. **Never open secrets.** That covers `.env*` (`.env.example` is OK), `*.pem`, `*.key`,
    `*.p12`, `id_rsa*`, `credentials*`, `secrets*`, wallet and keypair files (`*keypair*`,
    `wallet*.json`), and anything whose name suggests a token, password, or private key. List
-   them as *"exists, not opened"* and nothing more.
+   them as *"exists, not opened"* and nothing more. A code, style or doc file whose name only
+   contains such a word (`tokenizer.py`, `tokens.css`, `password_reset.js`) is ordinary source.
 3. **Every path you write must exist.** Step 4 checks this. Never guess a filename.
 4. **Describe only what you read.** If you only saw a filename, write "not opened".
 5. **No git changes.** Don't commit, push, stash, or switch branches.
@@ -83,6 +84,7 @@ Rules for the choice:
   file extension, so the checker doesn't mistake them for paths.
 - Write in-game or runtime paths with dots, not slashes. Example:
   `ReplicatedStorage.Remotes.EquipItem`.
+- Write URL routes with a leading slash (`/api/orders`). The checker skips them.
 - **No line numbers.** They go stale.
 
 ## Step 0: Size up the project
@@ -227,38 +229,23 @@ one short line. Both options need it, because the game shows these files too.
 - Every major feature must appear in the root Quick lookup table.
 - Cut any line that wouldn't help someone find a file.
 
+**Format rules.** Agents read these maps, so the format is chosen for accuracy first and tokens
+second. Keep it as the templates show:
+- Plain Markdown with `## ` sections. The `**Purpose:**` and `**Keywords:**` lines are
+  key-value lines, the form models answer lookups from most accurately. Don't add YAML
+  frontmatter: the Holt builder reads these lines.
+- Tables stay narrow (3 columns at most) and short (the line limits in Step 2). A table that
+  grows past them means the folder needs its own map, not a denser table.
+- No JSON, CSV or XML in maps. CSV is the cheapest in tokens but scores lowest for lookup
+  accuracy, and JSON spends tokens on quotes and braces.
+- Each map file is read on its own, so it needs no wrapper tags.
+
 ## Step 4: Check your work
 
-1. **Path checker.** Save this script **outside the project** (a temp folder) and run
-   `python check_maps.py "<project root>"`. Fix every path it reports and run it again until
-   it prints `All paths OK`. If Python isn't available, rewrite the same logic in Node or
-   PowerShell.
-
-```python
-import os, re, sys
-root = sys.argv[1] if len(sys.argv) > 1 else "."
-EXT = re.compile(r"\.(lua|luau|cs|ts|tsx|js|jsx|mjs|cjs|py|gd|gdscript|cpp|c|h|hpp|rs|go|java|kt|"
-                 r"json|toml|ya?ml|md|txt|html|css|scss|sh|ps1|bat|sql|shader|hlsl|tscn|tres|"
-                 r"unity|prefab|asset|uasset|umap|rbxm|rbxmx|rbxl|rbxlx|csproj|sln)$", re.I)
-SKIP = {".git", "node_modules", "Library", "Packages", "dist", "build", ".godot", "Intermediate"}
-bad = []
-for d, dirs, files in os.walk(root):
-    dirs[:] = [x for x in dirs if x not in SKIP]
-    for f in files:
-        if f not in ("PROJECT_MAP.md", "_MAP.md"):
-            continue
-        p = os.path.join(d, f)
-        text = re.sub(r"`{3}.*?`{3}", "", open(p, encoding="utf-8").read(), flags=re.S)
-        for tok in re.findall(r"`([^`\n]+)`", text):
-            tok = tok.strip()
-            if " " in tok or "*" in tok or tok.endswith("()"):
-                continue
-            if "/" in tok or EXT.search(tok):
-                if not os.path.exists(os.path.normpath(os.path.join(d, tok))):
-                    bad.append(f"{os.path.relpath(p, root)}: `{tok}`")
-print("\n".join(bad) or "All paths OK")
-sys.exit(1 if bad else 0)
-```
+1. **Path checker.** Run the checker that ships with this skill (`check_maps.py`, next to this
+   file): `python "<skill folder>/check_maps.py" "<project root>"`. Fix every path it reports
+   and run it again until it prints `All paths OK`. It reads only map files. If Python isn't
+   available, port its 30 lines to Node or PowerShell in a temp folder outside the project.
 
 2. **Lookup test.** Write 6 realistic questions for this project. At least 2 should be "how
    do I add a new…" questions. If you can run a helper agent, give it **only the map files**
@@ -306,49 +293,8 @@ Keep the report short and cover:
 
 ## Step 7 (option A only): Build the Holt
 
-The game is generated by a script that ships with this skill, in the `holt/` folder next to
-this file. It reads the real file tree for structure and the maps you just wrote for meaning.
-It never opens secret files. Run it **after** Step 4 passes, because it relies on the same
-paths being correct.
-
-1. Find the skill folder (the folder that holds this `SKILL.md`). Run, with the project root
-   as the argument:
-
-   ```
-   python "<skill folder>/holt/build_world.py" "<project root>"
-   ```
-
-   This writes `THE_HOLT.html` at the project root. Use `--out <path>` to write it elsewhere
-   (for example when the root is published as-is). If Python isn't available, say so and stop
-   at the index map.
-2. Read the stats and warnings it prints. A warning such as an unresolved path or a low
-   "described" percentage means a map is missing something. Fix the **maps**, run Step 4
-   again, then rerun the converter. Never edit `THE_HOLT.html` by hand.
-3. Do a quick look at the result if you can open a browser. Check that the Landing shows
-   every top-level folder and that one lodge opens. If you can't open a browser, say it was
-   not viewed.
-4. Tell the user how to play: open `THE_HOLT.html` in a browser. `WASD` or arrows move,
-   `E` looks at what is in front of you, `/` searches, `Esc` closes. Walk into a lodge door to
-   enter a folder. Swim off the south edge to go back up.
-
-**World words** (so your map text fits the game). The game turns the maps into a small
-world, and these words appear there:
-
-| In the project | In the Holt |
-|---|---|
-| project, root folder | Watershed, the Landing |
-| folder | Lodge (walk in to enter) |
-| file | stone: source = Rune Stone, config = Acorn, doc = Scroll, test = Weir, asset = Shell |
-| entry point | Lantern |
-| secret file | Locked Chest ("exists, not opened") |
-| Quick lookup row | shown by search ("sniff") |
-| "how to add a new X" row | Recipe board |
-| Known oddities | Snag log |
-| How to run, Last mapped | Trailhead sign |
-| Not mapped | Fog banks |
-
-Write map text in normal, plain words. Don't use otter words in the maps. The game adds its
-own voice around the real facts, and agents reading the maps need plain text.
+Read `holt/BUILD.md` (next to this file) and follow it. It runs the converter, checks its
+warnings, and lists the world words the game uses. Run it **after** Step 4 passes.
 
 ---
 

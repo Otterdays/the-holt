@@ -15,7 +15,9 @@ The game is built from the maps, so it only shows what the maps say.
 
 | Path | What it is |
 | --- | --- |
-| `skill/map-project/SKILL.md` | The skill, including the A/B choice and the build step |
+| `skill/map-project/SKILL.md` | The skill, including the A/B choice and map format rules |
+| `skill/map-project/check_maps.py` | Checks that every path in the maps exists |
+| `skill/map-project/holt/BUILD.md` | The Holt build step, read only when option A is chosen |
 | `skill/map-project/holt/build_world.py` | Converts the file tree and maps into world data and embeds it in the template |
 | `skill/map-project/holt/holt_template.html` | The game: canvas and DOM, no dependencies |
 | `demo/brookside-market/` | A sample project with maps and a generated `THE_HOLT.html` |
